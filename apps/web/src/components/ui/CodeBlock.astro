@@ -10,7 +10,7 @@ interface Props {
 const { code, lang = "bash", title = lang === "bash" ? "terminal" : lang } = Astro.props;
 ---
 
-<div class="code-block group/code">
+<div class="code-block group/code" data-lang={lang}>
   <div class="code-block-header">
     <span class="flex items-center gap-1.5">
       {lang === "bash" && (

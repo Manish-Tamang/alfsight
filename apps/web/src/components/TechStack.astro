@@ -1,0 +1,75 @@
+---
+import BrandIcon from "./ui/BrandIcon.astro";
+
+const cloudflare = [
+  { name: "Workers", role: "API runtime at the edge", icon: "cloudflareworkers" },
+  { name: "D1", role: "SQLite database for widgets", icon: "cloudflare" },
+  { name: "KV", role: "Edge cache for feed responses", icon: "cloudflare" },
+  { name: "Pages", role: "Site, dashboard and widget CDN", icon: "cloudflarepages" },
+  { name: "Cron Triggers", role: "Feed sync every 6 hours", icon: "cloudflare" },
+] as const;
+
+const stack = [
+  { name: "Hono", role: "API framework", icon: "hono", color: "text-[#E36002]" },
+  { name: "Drizzle ORM", role: "Schema and migrations", icon: "drizzle", color: "text-neutral-900" },
+  { name: "Zod", role: "Shared validation", icon: "zod", color: "text-[#408AFF]" },
+  { name: "Astro", role: "Site and dashboard", icon: "astro", color: "text-[#BC52EE]" },
+  { name: "React", role: "Dashboard editor", icon: "react", color: "text-[#149ECA]" },
+  { name: "Tailwind CSS", role: "Styling", icon: "tailwindcss", color: "text-[#06B6D4]" },
+  { name: "Vite", role: "Widget bundle", icon: "vite", color: "text-[#9135FF]" },
+  { name: "TypeScript", role: "End to end", icon: "typescript", color: "text-[#3178C6]" },
+  { name: "pnpm", role: "Monorepo workspaces", icon: "pnpm", color: "text-[#F69220]" },
+] as const;
+---
+
+<section id="stack">
+  <div class="frame">
+    <div class="dots-x mx-2"></div>
+    <div class="px-6 pt-16 pb-12 sm:px-8">
+      <h2 class="section-title text-2xl sm:text-3xl">Hosted on Cloudflare, built with tools you know</h2>
+      <p class="mt-3 max-w-lg text-base leading-relaxed text-neutral-500 sm:text-lg">
+        Every part of Alfsight runs on Cloudflare's network, and the code is a plain TypeScript monorepo you can read in an afternoon.
+      </p>
+    </div>
+
+    <div class="grid gap-1 p-1 md:grid-cols-5">
+      <article class="relative flex flex-col overflow-hidden rounded-2xl bg-gradient-to-b from-[#F6821F] to-[#E0640F] p-7 text-white md:col-span-2 sm:p-8">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgb(255_255_255_/_0.28),transparent_50%)]" aria-hidden="true"></div>
+        <div class="relative flex items-center gap-3">
+          <span class="flex size-11 items-center justify-center rounded-xl bg-white text-[#F38020] shadow-sm">
+            <BrandIcon name="cloudflare" class="size-7" />
+          </span>
+          <span class="leading-tight">
+            <span class="block text-lg font-medium">Cloudflare</span>
+            <span class="text-sm text-white/80">Free tier covers most sites</span>
+          </span>
+        </div>
+        <ul class="relative mt-8 space-y-4">
+          {cloudflare.map((s) => (
+            <li class="flex items-center gap-3">
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/25">
+                <BrandIcon name={s.icon} class="size-4" />
+              </span>
+              <span class="leading-tight">
+                <span class="block text-sm font-medium">{s.name}</span>
+                <span class="text-xs text-white/80">{s.role}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <div class="grid grid-cols-2 gap-1 sm:grid-cols-3 md:col-span-3">
+        {stack.map((s) => (
+          <div class="flex flex-col justify-between gap-6 rounded-2xl bg-white p-5 ring-1 ring-neutral-200 sm:p-6">
+            <BrandIcon name={s.icon} class={`size-7 ${s.color}`} />
+            <span class="leading-tight">
+              <span class="block text-sm font-medium text-neutral-900">{s.name}</span>
+              <span class="text-xs text-neutral-500">{s.role}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,290 @@
+---
+import BrandIcon from "./ui/BrandIcon.astro";
+import GitHubIcon from "./ui/GitHubIcon.astro";
+
+interface Props {
+  editUrl: string;
+}
+
+const { editUrl } = Astro.props;
+---
+
+<div class="docs-actions" data-md-ignore>
+  <a href={editUrl} target="_blank" rel="noopener noreferrer" class="docs-action-btn">
+    <GitHubIcon class="size-3.5" />
+    Edit this page
+  </a>
+
+  <div class="docs-copy-group" data-docs-copy>
+    <button type="button" class="docs-action-btn rounded-r-none" data-action="copy">
+      <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+      </svg>
+      <span data-label>Copy page</span>
+    </button>
+    <button type="button" class="docs-action-btn -ml-px rounded-l-none px-2" data-action="toggle" aria-label="More ways to use this page" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </button>
+
+    <div class="docs-menu" role="menu" hidden>
+      <button type="button" role="menuitem" class="docs-menu-item" data-action="copy">
+        <span class="docs-menu-icon"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></span>
+        <span><span class="docs-menu-title">Copy page</span><span class="docs-menu-sub">Copy as Markdown for LLMs</span></span>
+      </button>
+      <button type="button" role="menuitem" class="docs-menu-item" data-action="view">
+        <span class="docs-menu-icon"><BrandIcon name="markdown" class="size-4" /></span>
+        <span><span class="docs-menu-title">View as Markdown</span><span class="docs-menu-sub">Open this page as plain text</span></span>
+      </button>
+      <div class="docs-menu-sep"></div>
+      <button type="button" role="menuitem" class="docs-menu-item" data-action="open" data-target="chatgpt">
+        <span class="docs-menu-icon"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg></span>
+        <span><span class="docs-menu-title">Open in ChatGPT</span><span class="docs-menu-sub">Ask questions about this page</span></span>
+      </button>
+      <button type="button" role="menuitem" class="docs-menu-item" data-action="open" data-target="claude">
+        <span class="docs-menu-icon text-[#D97757]"><BrandIcon name="claude" class="size-4" /></span>
+        <span><span class="docs-menu-title">Open in Claude</span><span class="docs-menu-sub">Ask questions about this page</span></span>
+      </button>
+      <button type="button" role="menuitem" class="docs-menu-item" data-action="open" data-target="perplexity">
+        <span class="docs-menu-icon text-[#1FB8CD]"><BrandIcon name="perplexity" class="size-4" /></span>
+        <span><span class="docs-menu-title">Open in Perplexity</span><span class="docs-menu-sub">Ask questions about this page</span></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const IGNORE = "[data-md-ignore]";
+
+  function inline(node: Node): string {
+    if (node.nodeType === Node.TEXT_NODE) return (node.textContent ?? "").replace(/\s+/g, " ");
+    if (!(node instanceof HTMLElement) || node.matches(IGNORE)) return "";
+    const inner = () => Array.from(node.childNodes).map(inline).join("");
+    switch (node.tagName) {
+      case "CODE":
+      case "KBD":
+        return "`" + (node.textContent ?? "") + "`";
+      case "STRONG":
+      case "B":
+        return `**${inner().trim()}**`;
+      case "EM":
+      case "I":
+        return `*${inner().trim()}*`;
+      case "A": {
+        const href = (node as HTMLAnchorElement).href;
+        return `[${inner().trim()}](${href})`;
+      }
+      case "BR":
+        return "\n";
+      default:
+        return inner();
+    }
+  }
+
+  function table(el: HTMLTableElement): string {
+    const rows = Array.from(el.rows).map((r) =>
+      Array.from(r.cells).map((c) => inline(c).trim().replace(/\|/g, "\\|")),
+    );
+    if (!rows.length) return "";
+    const [head, ...body] = rows;
+    const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
+    return [line(head), line(head.map(() => "---")), ...body.map(line)].join("\n");
+  }
+
+  function block(el: Element, out: string[]) {
+    if (!(el instanceof HTMLElement) || el.matches(IGNORE)) return;
+    const tag = el.tagName;
+
+    if (el.classList.contains("code-block")) {
+      const code = el.querySelector<HTMLElement>(".code-copy")?.dataset.copy ?? "";
+      out.push("```" + (el.dataset.lang ?? "") + "\n" + code + "\n```");
+      return;
+    }
+    if (el.classList.contains("docs-endpoint")) {
+      const parts = Array.from(el.children).map((c) => (c.textContent ?? "").trim());
+      const [method, path, ...rest] = parts;
+      out.push(`- \`${method} ${path}\`${rest.length ? ` ${rest.join(" ")}` : ""}`);
+      return;
+    }
+    if (/^H[1-6]$/.test(tag)) {
+      out.push("#".repeat(Number(tag[1])) + " " + inline(el).trim());
+      return;
+    }
+    if (tag === "P") {
+      out.push(inline(el).trim());
+      return;
+    }
+    if (tag === "UL" || tag === "OL") {
+      const items = Array.from(el.children).filter((c) => c.tagName === "LI");
+      out.push(items.map((li, i) => `${tag === "OL" ? `${i + 1}.` : "-"} ${inline(li).trim()}`).join("\n"));
+      return;
+    }
+    if (tag === "TABLE") {
+      out.push(table(el as HTMLTableElement));
+      return;
+    }
+    if (tag === "PRE") {
+      out.push("```\n" + (el.textContent ?? "") + "\n```");
+      return;
+    }
+
+    const hasBlockChildren = Array.from(el.children).some((c) =>
+      /^(H[1-6]|P|UL|OL|TABLE|PRE|DIV|SECTION)$/.test(c.tagName),
+    );
+    if (hasBlockChildren) {
+      Array.from(el.children).forEach((c) => block(c, out));
+    } else {
+      const text = inline(el).trim();
+      if (text) out.push(text);
+    }
+  }
+
+  function pageMarkdown(): string {
+    const root = document.querySelector("[data-docs-content]");
+    if (!root) return "";
+    const out: string[] = [];
+    Array.from(root.children).forEach((c) => block(c, out));
+    const source = `Source: ${location.origin}${location.pathname}`;
+    return [...out.filter(Boolean), source].join("\n\n") + "\n";
+  }
+
+  function prompt(): string {
+    return `Read ${location.origin}${location.pathname} so I can ask questions about Alfsight, the open-source, self-hosted Instagram feed widget.`;
+  }
+
+  const targets: Record<string, (q: string) => string> = {
+    chatgpt: (q) => `https://chatgpt.com/?hints=search&q=${encodeURIComponent(q)}`,
+    claude: (q) => `https://claude.ai/new?q=${encodeURIComponent(q)}`,
+    perplexity: (q) => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}`,
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-docs-copy]").forEach((group) => {
+    const menu = group.querySelector<HTMLElement>(".docs-menu")!;
+    const toggle = group.querySelector<HTMLButtonElement>('[data-action="toggle"]')!;
+    const label = group.querySelector<HTMLElement>("[data-label]");
+
+    const setOpen = (open: boolean) => {
+      menu.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+
+    group.addEventListener("click", async (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === "toggle") {
+        setOpen(menu.hidden);
+        return;
+      }
+      setOpen(false);
+
+      if (action === "copy") {
+        await navigator.clipboard.writeText(pageMarkdown());
+        if (label) {
+          label.textContent = "Copied";
+          setTimeout(() => (label.textContent = "Copy page"), 1500);
+        }
+      } else if (action === "view") {
+        const blob = new Blob([pageMarkdown()], { type: "text/plain;charset=utf-8" });
+        window.open(URL.createObjectURL(blob), "_blank", "noopener");
+      } else if (action === "open") {
+        const url = targets[btn.dataset.target ?? ""]?.(prompt());
+        if (url) window.open(url, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!group.contains(e.target as Node)) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setOpen(false);
+    });
+  });
+</script>
+
+<style>
+  .docs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .docs-action-btn {
+    display: inline-flex;
+    height: 32px;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border-soft);
+    background: #fff;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+  .docs-action-btn:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+  .docs-copy-group {
+    position: relative;
+    display: inline-flex;
+  }
+  .docs-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 30;
+    width: 264px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-soft);
+    background: #fff;
+    padding: 4px;
+    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.18);
+  }
+  .docs-menu[hidden] {
+    display: none;
+  }
+  .docs-menu-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .docs-menu-item:hover {
+    background: var(--color-surface-2);
+  }
+  .docs-menu-icon {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-soft);
+    color: var(--color-text);
+  }
+  .docs-menu-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+  .docs-menu-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-soft);
+  }
+  .docs-menu-sep {
+    margin: 4px 0;
+    height: 1px;
+    background: var(--color-border-soft);
+  }
+</style>
