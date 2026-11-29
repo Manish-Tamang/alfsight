@@ -1,6 +1,7 @@
 ---
 import Logo from "./ui/Logo.astro";
 import GitHubIcon from "./ui/GitHubIcon.astro";
+import BrandIcon from "./ui/BrandIcon.astro";
 import { DASHBOARD_URL } from "@/lib/site";
 
 const repo = "https://github.com/Manish-Tamang/alfsight";
@@ -12,6 +13,7 @@ const columns = [
       { label: "Features", href: "/#features" },
       { label: "How it works", href: "/#how-it-works" },
       { label: "Compare", href: "/#compare" },
+      { label: "Tech stack", href: "/#stack" },
       { label: "Dashboard", href: DASHBOARD_URL },
     ],
   },
@@ -73,7 +75,12 @@ const columns = [
     </div>
 
     <div class="mt-16 flex flex-col gap-2 text-sm text-neutral-500 sm:flex-row sm:justify-between">
-      <p>&copy; {new Date().getFullYear()} Alfsight &middot; MIT licensed</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span>&copy; {new Date().getFullYear()} Alfsight &middot; MIT licensed</span>
+        <a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-neutral-800">
+          <BrandIcon name="cloudflare" class="size-5 text-[#F38020]" /> Hosted on Cloudflare
+        </a>
+      </p>
       <a href={repo} target="_blank" rel="noopener noreferrer" class="hover:text-neutral-800">github.com/Manish-Tamang/alfsight</a>
     </div>
   </div>
